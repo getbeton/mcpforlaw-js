@@ -202,4 +202,6 @@ The weekly CI job compares `tools.json` with the live API and opens an issue whe
 - [mcpforlaw-py](https://github.com/getbeton/mcpforlaw-py): Python client and CLI
 - [mcpforlaw-skills](https://github.com/getbeton/mcpforlaw-skills): agent skills and plugin
 
+More from [Beton](https://getbeton.ai/): [Sell to State](https://www.selltostate.com/) (government tenders), [Sell to Scientists](https://selltoscientists.com/), [Handld](https://handld.org/), [Vobo](https://vobo.dev/) (human review for AI output).
+
 MCP for Law is built by [Beton](https://getbeton.ai/). Licence: MIT. Each source keeps its own licence terms; they pass through to you.
