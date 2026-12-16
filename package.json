@@ -1,0 +1,28 @@
+{
+  "name": "mcpforlaw",
+  "version": "0.1.0",
+  "description": "MCP for Law client, CLI and stdio MCP bridge: search, read and cite US statutes, regulations, court rules, opinions and SEC documents. No dependencies.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./bridge": "./src/bridge.js",
+    "./package.json": "./package.json"
+  },
+  "bin": { "mcpforlaw": "bin/mcpforlaw.js" },
+  "files": ["src", "bin", "tools.json", "README.md", "LICENSE", "CHANGELOG.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "gen": "node scripts/gen.mjs",
+    "check": "node scripts/gen.mjs --check && node --test test/"
+  },
+  "keywords": ["law", "legal", "legal-research", "statutes", "case-law", "citations", "mcp", "model-context-protocol", "ai-agents", "api-client", "cli"],
+  "homepage": "https://github.com/getbeton/mcpforlaw-js#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/getbeton/mcpforlaw-js.git" },
+  "bugs": { "url": "https://github.com/getbeton/mcpforlaw-js/issues" },
+  "author": "MCP for Law <new@mcpforlaw.com> (https://mcpforlaw.com/)",
+  "license": "MIT",
+  "mcpName": "com.mcpforlaw/mcpforlaw"
+}
