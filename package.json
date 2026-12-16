@@ -14,9 +14,9 @@
   "files": ["src", "bin", "tools.json", "README.md", "LICENSE", "CHANGELOG.md"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "gen": "node scripts/gen.mjs",
-    "check": "node scripts/gen.mjs --check && node --test test/"
+    "check": "node scripts/gen.mjs --check && node --test test/*.test.js"
   },
   "keywords": ["law", "legal", "legal-research", "statutes", "case-law", "citations", "mcp", "model-context-protocol", "ai-agents", "api-client", "cli"],
   "homepage": "https://github.com/getbeton/mcpforlaw-js#readme",
