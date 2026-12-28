@@ -166,17 +166,17 @@ test("bridge: forwards in order, keeps the session id, drops notifications, read
   ].map((m) => JSON.stringify(m)).join("\n") + "\n";
   const out = [];
   const output = new Writable({ write(c, _e, cb) { out.push(...c.toString().split("\n").filter(Boolean)); cb(); } });
-  await runBridge({ input: Readable.from([lines]), output, client: new McpForLaw({ apiKey: "k" }) });
+  await runBridge({ input: Readable.from([lines]), output, client: new McpForLaw({ apiKey: "mfl_k" }) });
   assert.deepEqual(out.map((l) => JSON.parse(l).id), [1, 2]);
   const mcp = calls.filter((c) => c.path === "/api/mcp");
   assert.equal(mcp.length, 3);
-  assert.equal(mcp[0].auth, "Bearer k");
+  assert.equal(mcp[0].auth, "Bearer mfl_k");
   assert.equal(mcp[2].sid, "s1");
 });
 
 test("bridge: a 401 with id null gets the request id and a sign-in hint", async () => {
   plan["/api/mcp"] = [[401, { jsonrpc: "2.0", id: null, error: { code: -32000, message: "invalid access token" } }]];
-  const r = await forward({ jsonrpc: "2.0", id: 7, method: "tools/list" }, { url: `${url}/api/mcp`, apiKey: "bad", session: {} });
+  const r = await forward({ jsonrpc: "2.0", id: 7, method: "tools/list" }, { url: `${url}/api/mcp`, apiKey: "mfl_bad", session: {} });
   assert.equal(r[0].id, 7);
   assert.match(r[0].error.message, /mcpforlaw login/);
 });
@@ -202,6 +202,8 @@ test("bridge without a key: initialize and tools/list from tools.json, no networ
   assert.equal(tools.find((t) => t.name === "search").annotations.readOnlyHint, true);
   const call = await forward({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search", arguments: { q: "x" } } }, { url: `${url}/api/mcp`, apiKey: null, session: s });
   assert.match(call[0].error.message, /MCPFORLAW_API_KEY/);
+  const ph = await forward({ jsonrpc: "2.0", id: 5, method: "tools/list" }, { url: `${url}/api/mcp`, apiKey: "your-api-key", session: s });
+  assert.ok(ph[0].result.tools.length >= 20); // a placeholder key is no key
   const res = await forward({ jsonrpc: "2.0", id: 4, method: "resources/list" }, { url: `${url}/api/mcp`, apiKey: null, session: s });
   assert.equal(res[0].error.code, -32601);
   assert.equal(calls.length, before);

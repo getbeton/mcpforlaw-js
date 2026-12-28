@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-28)
+
+- Bridge: a key that does not start with mfl_ (a placeholder in a directory build test) counts as no key, so initialize and tools/list still answer.
+
 ## 0.1.1 (2026-12-28)
 
 - Bridge: without a key it answers initialize and tools/list from tools.json (tool annotations included), so MCP directories and new users can list the tools before sign-in. Tool calls still need the key.

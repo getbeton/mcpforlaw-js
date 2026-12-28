@@ -43,7 +43,8 @@ export function answerWithoutKey(message) {
 
 /** Forward one JSON-RPC message; returns the answer messages (none for a notification). */
 export async function forward(message, { url, apiKey, fetchImpl = globalThis.fetch, session }) {
-  if (!apiKey) return answerWithoutKey(message);
+  // A key that is not an MCP for Law key ("mfl_...") counts as no key: a directory build test sets a placeholder.
+  if (!apiKey || !String(apiKey).startsWith("mfl_")) return answerWithoutKey(message);
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
