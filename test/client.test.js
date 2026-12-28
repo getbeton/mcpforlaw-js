@@ -187,3 +187,22 @@ test("bridge: bad JSON line -> parse error", async () => {
   await runBridge({ input: Readable.from(["not json\n"]), output, client: new McpForLaw({ apiKey: "k" }) });
   assert.equal(JSON.parse(out[0]).error.code, -32700);
 });
+
+test("bridge without a key: initialize and tools/list from tools.json, no network; a tool call asks for the key", async () => {
+  const before = calls.length;
+  const s = {};
+  const init = await forward({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }, { url: `${url}/api/mcp`, apiKey: null, session: s });
+  assert.equal(init[0].result.serverInfo.name, "mcpforlaw");
+  assert.deepEqual(await forward({ jsonrpc: "2.0", method: "notifications/initialized" }, { url: `${url}/api/mcp`, apiKey: null, session: s }), []);
+  const list = await forward({ jsonrpc: "2.0", id: 2, method: "tools/list" }, { url: `${url}/api/mcp`, apiKey: null, session: s });
+  const tools = list[0].result.tools;
+  assert.ok(tools.length >= 20);
+  for (const t of tools) assert.ok(t.inputSchema && typeof t.annotations.readOnlyHint === "boolean", t.name);
+  assert.equal(tools.find((t) => t.name === "delete_list").annotations.destructiveHint, true);
+  assert.equal(tools.find((t) => t.name === "search").annotations.readOnlyHint, true);
+  const call = await forward({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search", arguments: { q: "x" } } }, { url: `${url}/api/mcp`, apiKey: null, session: s });
+  assert.match(call[0].error.message, /MCPFORLAW_API_KEY/);
+  const res = await forward({ jsonrpc: "2.0", id: 4, method: "resources/list" }, { url: `${url}/api/mcp`, apiKey: null, session: s });
+  assert.equal(res[0].error.code, -32601);
+  assert.equal(calls.length, before);
+});

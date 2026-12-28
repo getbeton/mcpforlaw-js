@@ -8,7 +8,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { addToolMethods, TOOL_NAMES } from "./methods.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 export { TOOL_NAMES };
 export const DEFAULT_BASE_URL = "https://app.mcpforlaw.com";
 
