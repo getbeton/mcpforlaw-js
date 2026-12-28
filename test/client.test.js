@@ -174,9 +174,16 @@ test("bridge: forwards in order, keeps the session id, drops notifications, read
   assert.equal(mcp[2].sid, "s1");
 });
 
-test("bridge: a 401 with id null gets the request id and a sign-in hint", async () => {
-  plan["/api/mcp"] = [[401, { jsonrpc: "2.0", id: null, error: { code: -32000, message: "invalid access token" } }]];
-  const r = await forward({ jsonrpc: "2.0", id: 7, method: "tools/list" }, { url: `${url}/api/mcp`, apiKey: "mfl_bad", session: {} });
+test("bridge: a 401 on a tool call gets the request id and a sign-in hint; initialize and tools/list answer locally", async () => {
+  const e401 = [401, { jsonrpc: "2.0", id: null, error: { code: -32000, message: "invalid access token" } }];
+  plan["/api/mcp"] = [e401, e401, e401, e401];
+  const opts = { url: `${url}/api/mcp`, apiKey: "mfl_dummy_placeholder_key_1234567890", session: {} };
+  const init = await forward({ jsonrpc: "2.0", id: 0, method: "initialize", params: {} }, opts);
+  assert.equal(init[0].result.serverInfo.name, "mcpforlaw");
+  assert.deepEqual(await forward({ jsonrpc: "2.0", method: "notifications/initialized" }, opts), []);
+  const list = await forward({ jsonrpc: "2.0", id: 1, method: "tools/list" }, opts);
+  assert.ok(list[0].result.tools.length >= 20);
+  const r = await forward({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "search", arguments: {} } }, opts);
   assert.equal(r[0].id, 7);
   assert.match(r[0].error.message, /mcpforlaw login/);
 });
