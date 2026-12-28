@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-28)
+
+- Bridge: when the server rejects the key (401), initialize and tools/list answer from tools.json; a tool call still returns the 401 error. Glama's build test uses a placeholder key that starts with mfl_.
+
 ## 0.1.2 (2026-12-28)
 
 - Bridge: a key that does not start with mfl_ (a placeholder in a directory build test) counts as no key, so initialize and tools/list still answer.

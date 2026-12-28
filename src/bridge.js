@@ -57,6 +57,10 @@ export async function forward(message, { url, apiKey, fetchImpl = globalThis.fet
   const sid = r.headers.get("mcp-session-id");
   if (sid) session.id = sid;
   if (message.method === "initialize") session.init = true;
+  // A rejected key (expired, revoked, a directory's placeholder): the tool list is public, so answer it here.
+  // A tool call still gets the 401 error with the sign-in hint.
+  if (r.status === 401 && ["initialize", "tools/list", "ping"].includes(message.method)) return answerWithoutKey(message);
+  if (!r.ok && !("id" in message)) return []; // a notification gets no answer, not even an error
   const text = await r.text();
   if (r.status === 202 || !text.trim()) return [];
   if ((r.headers.get("content-type") || "").includes("text/event-stream")) {
