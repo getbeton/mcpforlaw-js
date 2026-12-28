@@ -202,5 +202,7 @@ test("bridge without a key: initialize and tools/list from tools.json, no networ
   assert.equal(tools.find((t) => t.name === "search").annotations.readOnlyHint, true);
   const call = await forward({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search", arguments: { q: "x" } } }, { url: `${url}/api/mcp`, apiKey: null, session: s });
   assert.match(call[0].error.message, /MCPFORLAW_API_KEY/);
+  const res = await forward({ jsonrpc: "2.0", id: 4, method: "resources/list" }, { url: `${url}/api/mcp`, apiKey: null, session: s });
+  assert.equal(res[0].error.code, -32601);
   assert.equal(calls.length, before);
 });

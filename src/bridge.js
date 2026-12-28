@@ -36,6 +36,8 @@ export function answerWithoutKey(message) {
   }
   if (message.method === "tools/list") return ok({ tools: localTools() });
   if (message.method === "ping") return ok({});
+  // Only a tool call needs the key; any other method (resources/list, prompts/list, ...) is not on this server.
+  if (message.method !== "tools/call") return [{ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: `Method not found: ${message.method}` } }];
   return [{ jsonrpc: "2.0", id: message.id, error: { code: -32001, message: NO_KEY } }];
 }
 
