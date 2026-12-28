@@ -1,11 +1,47 @@
 // stdio MCP bridge: an MCP client that speaks only stdio (one JSON-RPC message per line) gets the remote
 // MCP server https://app.mcpforlaw.com/api/mcp (Streamable HTTP, stateless, JSON answers).
 //   mcpforlaw mcp          (key: MCPFORLAW_API_KEY or ~/.config/mcpforlaw/key)
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { McpForLaw, VERSION } from "./index.js";
 
+// Without a key, the bridge answers initialize and tools/list itself from tools.json, so a directory (Glama, Smithery)
+// or a new user can list the tools before sign-in. A tool call still needs the key. The REST tool list has no
+// destructive flag; these are the tools that delete or overwrite (the remote server's annotations).
+const DESTRUCTIVE = new Set(["delete_list", "remove_list_items", "delete_saved_search", "update_list", "update_saved_search"]);
+const NO_KEY = "No API key. Run `mcpforlaw login` or set MCPFORLAW_API_KEY (free account: https://app.mcpforlaw.com/sign-in).";
+
+export function localTools() {
+  const { tools } = JSON.parse(readFileSync(new URL("../tools.json", import.meta.url), "utf8"));
+  return tools.map((t) => ({
+    name: t.name,
+    title: t.title,
+    description: t.description,
+    inputSchema: t.input_schema,
+    annotations: { title: t.title, readOnlyHint: Boolean(t.read_only), destructiveHint: DESTRUCTIVE.has(t.name), openWorldHint: false },
+  }));
+}
+
+/** The answer of the bridge itself when there is no key, or null to forward the message. */
+export function answerWithoutKey(message) {
+  if (!("id" in message)) return []; // a notification
+  const ok = (result) => [{ jsonrpc: "2.0", id: message.id, result }];
+  if (message.method === "initialize") {
+    return ok({
+      protocolVersion: message.params?.protocolVersion || "2025-06-18",
+      capabilities: { tools: { listChanged: false } },
+      serverInfo: { name: "mcpforlaw", version: VERSION },
+      instructions: `US law for AI agents: statutes, regulations, court rules, court opinions and agency documents, with citations. ${NO_KEY}`,
+    });
+  }
+  if (message.method === "tools/list") return ok({ tools: localTools() });
+  if (message.method === "ping") return ok({});
+  return [{ jsonrpc: "2.0", id: message.id, error: { code: -32001, message: NO_KEY } }];
+}
+
 /** Forward one JSON-RPC message; returns the answer messages (none for a notification). */
 export async function forward(message, { url, apiKey, fetchImpl = globalThis.fetch, session }) {
+  if (!apiKey) return answerWithoutKey(message);
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",

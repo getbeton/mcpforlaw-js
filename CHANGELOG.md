@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-28)
+
+- Bridge: without a key it answers initialize and tools/list from tools.json (tool annotations included), so MCP directories and new users can list the tools before sign-in. Tool calls still need the key.
+- glama.json (maintainer) and a Dockerfile for directories that build the server.
+
 ## 0.1.0 (2026-12-16)
 
 - First release: `McpForLaw` client with one camelCase method per tool of `GET /api/v1/tools` (27 tools), `call()` for any tool, `McpForLawError`, TypeScript types generated from the tool schemas.

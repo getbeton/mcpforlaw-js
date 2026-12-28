@@ -20,6 +20,7 @@
   <a href="https://www.npmjs.com/package/mcpforlaw"><img src="https://img.shields.io/npm/v/mcpforlaw?color=2563eb&label=npm" alt="npm: mcpforlaw"></a>
   <a href="#install"><img src="https://img.shields.io/badge/node-20%2B-020817" alt="Node 20+"></a>
   <a href="#install"><img src="https://img.shields.io/badge/dependencies-0-020817" alt="no dependencies"></a>
+  <a href="https://glama.ai/mcp/servers/getbeton/mcpforlaw-js"><img src="https://glama.ai/mcp/servers/getbeton/mcpforlaw-js/badges/score.svg" alt="getbeton/mcpforlaw-js MCP server"></a>
 </p>
 
 <!-- ask-ai:start -->
